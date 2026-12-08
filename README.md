@@ -84,6 +84,113 @@ this wrong is the most common way to lose a day's work.
 `env.sh` puts the submodule ahead of any installed copy on `PYTHONPATH`, so
 your edits take effect with no reinstall.
 
+## Analysis notebooks
+
+Run notebooks on a compute node (`./slurm/interactive.sh`, then `source env.sh`)
+with the `NuGraph (shared env)` kernel. See [`notebooks/README.md`](notebooks/README.md)
+for general conventions.
+
+| Notebook | What it does |
+|---|---|
+| [`notebooks/plot (Tony).ipynb`](notebooks/plot%20(Tony).ipynb) | Event displays (true / predicted semantic labels) and the PMT–spacepoint connectivity plot for one test event |
+| [`output/plot-epochs30/`](output/plot-epochs30), [`output/plot-test-training/`](output/plot-test-training) | The same plot notebook bound to two specific checkpoints (30-epoch test run, 4-epoch test run) |
+| [`output/evaluate-epochs30.ipynb`](output/evaluate-epochs30.ipynb) | Per-hit efficiency / purity, ROC and confusion matrices from an inference dump written by `slurm/test.sbatch` (set `INFER_H5` to use another dump) |
+| [`notebooks/plot-vihaan-pmt-pmt.ipynb`](notebooks/plot-vihaan-pmt-pmt.ipynb) | Variant of the plot notebook for the PMT–PMT connectivity |
+
+### Using `plot (Tony).ipynb`
+
+1. **Checkpoint.** Point the "Configure network" cell at a trained model, either
+   by editing `DEFAULT_CKPT` or by exporting `NUGRAPH_CKPT=/path/to/epoch=N-step=M.ckpt`
+   before starting the kernel. Without a checkpoint the notebook still draws the
+   ground-truth plots, but not predictions.
+2. **Step through events.** The "Retrieve the next graph" cell takes the next
+   graph from the test split each time it is run. Re-run the plotting cells to
+   redraw. The "Select example events" cells jump to fixed events from the NuGraph2 paper.
+3. **PMT connectivity.** The `SHOW_*` flags in the connectivity cell switch
+   spacepoints, PMTs, pmt–pmt edges and pmt–spacepoint edges on and off. The dataset
+   stores pmt–pmt edges built with `knn = 3`; with `REBUILD_PMT_PMT = True` they are
+   rebuilt with `PMT_PMT_KNN` (set to **5** here) so the plot matches the knn = 5
+   training run. This changes only the plot, not the model. The cached figure is
+   event `r7023_sr514_e25707` with knn = 5.
+4. **Saving.** The save cells write HTML / PNG / PDF to `plots/evd/`; create that
+   directory first.
+
+## Results so far
+
+All runs: NuGraph3 on MicroBooNE open data, fixed learning rate
+(`--no-lr-scheduler`), 40 epochs. Each setting was trained **once** (one seed). The
+knn = 5 run differs from the knn = 3 optical + instance run only in the pmt–pmt
+graph (`knn = min(5, n_pmt - 1)` in `transform.py` of the NuGraph submodule; the
+other runs use 3).
+
+**Validation, epoch 40** (mean of the last 5 epochs in brackets):
+
+| Run | Semantic F1 | Filter F1 | Instance adj. Rand |
+|---|---|---|---|
+| Baseline (TPC only) | 0.8966 (0.8958) | 0.9734 | 0.7205 (0.7158) |
+| Optical, no instance (knn = 3) | 0.8714 (0.8833) | 0.9751 | n/a |
+| Optical + instance (knn = 3) | 0.8918 (0.9001) | 0.9780 | 0.7535 (0.7491) |
+| Optical + instance (knn = 5) | 0.9096 (0.9030) | 0.9766 | 0.7318 (0.7223) |
+
+**Test set** (evaluated once after training; not run for knn = 5):
+
+| Run | Semantic F1 | Filter F1 | Instance adj. Rand |
+|---|---|---|---|
+| Baseline (TPC only) | 0.8965 | 0.9735 | 0.7194 |
+| Optical, no instance (knn = 3) | 0.8705 | 0.9750 | n/a |
+| Optical + instance (knn = 3) | 0.8920 | 0.9779 | 0.7514 |
+
+Caveats:
+
+- The epoch-to-epoch spread of the validation Semantic F1 is about ±0.005 to
+  ±0.008, so differences of that size between runs are not significant.
+- The optical-without-instance run may have used an older `optical.py` that drops
+  `ophit` nodes without a PMT connection; its input graphs would then differ from
+  the other runs. Not verified.
+- The optical + instance (knn = 3) curve is stitched from two segments: the
+  original run (epochs 0–29) and a restart from its epoch-29 checkpoint
+  (`resume29`). The original run diverged in epoch 33.
+- The knn = 5 curve is stitched from `main` (epochs 0–22) and `resume22`
+  (epochs 23–39) after a Slurm launch failure.
+- Semantic precision, recall and F1 are identical (micro-averaged).
+
+### Figures
+
+Regenerate with `python scripts/plot_run.py` (knn = 3) and
+`python scripts/plot_run.py --base <logs>/train-40ep-knn5 --cont resume22 --out output/plots-knn5 --label "..."` (knn = 5).
+Epoch numbers are 0-based, as in the Lightning progress bar.
+
+Validation metrics, optical + instance, knn = 3 (`output/plots/`):
+
+![Validation metrics, knn=3](output/plots/val_metrics.png)
+
+Validation metrics, optical + instance, knn = 5 (`output/plots-knn5/`):
+
+![Validation metrics, knn=5](output/plots-knn5/val_metrics.png)
+
+The validation and training loss figures are alongside:
+[`val_losses.png`](output/plots/val_losses.png),
+[`train_losses.png`](output/plots/train_losses.png) (knn = 3) and
+[`val_losses.png`](output/plots-knn5/val_losses.png),
+[`train_losses.png`](output/plots-knn5/train_losses.png) (knn = 5).
+
+**Training instability.** The knn = 3 optical + instance run had loss spikes
+that recovered (around epochs 14, 24, 29), then a spike of 1.8e10 in epoch 33
+that crashed it. Restarting from the epoch-32 checkpoint blew up again, and the
+loss stayed at about 3 afterwards. The knn = 5 run had no spike above 1000. One
+run per setting is too little to say whether knn matters for stability.
+Drawn by `scripts/plot_failed_run.py`; red points are read from the Slurm
+progress bar because TensorBoard logs only every 50 steps.
+
+![Loss spikes of the knn=3 run](output/plots-failed/loss_spikes.png)
+
+**PMT–PMT connectivity** for event `r7023_sr514_e25707`, `knn` = 3, 5 and 7
+(`output/connectivity-knn/`):
+
+| knn = 3 | knn = 5 | knn = 7 |
+|---|---|---|
+| ![knn 3](output/connectivity-knn/pmt_pmt_knn3_r7023_sr514_e25707.png) | ![knn 5](output/connectivity-knn/pmt_pmt_knn5_r7023_sr514_e25707.png) | ![knn 7](output/connectivity-knn/pmt_pmt_knn7_r7023_sr514_e25707.png) |
+
 ## Repository Structure
 
 | Path | Contents |
