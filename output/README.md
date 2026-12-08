@@ -22,5 +22,6 @@ images themselves.
 - `plot-epochs30/`, `plot-test-training/`, `evaluate-epochs30.ipynb`: notebooks
   described in the top-level [README](../README.md#analysis-notebooks).
 
-The figures in `plots*/` and `connectivity-knn/` are committed on purpose, so the
-top-level README can show them; the scripts above regenerate them.
+The figures in `plots*/` and `connectivity-knn/` are committed on purpose, even
+though `*.png` is gitignored (added with `git add -f`); the scripts above
+regenerate the `plots*/` ones.
