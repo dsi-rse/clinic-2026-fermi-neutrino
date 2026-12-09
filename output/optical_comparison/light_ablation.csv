@@ -1,0 +1,10 @@
+checkpoint,condition,semantic_acc_pct,filter_acc_pct,mean_abs_logit_change
+charlie_optinst,normal,90.21,96.31,0.0
+charlie_optinst,zero_pmt_ophit,90.16,96.31,0.0014
+charlie_optinst,skip_optical,55.86,84.14,0.0871
+tony_knn5,normal,91.02,96.46,0.0
+tony_knn5,zero_pmt_ophit,91.02,96.47,0.0003
+tony_knn5,skip_optical,53.76,93.87,0.1027
+tony_h200,normal,86.37,95.72,0.0
+tony_h200,zero_pmt_ophit,87.01,95.92,0.0106
+tony_h200,skip_optical,77.93,95.24,0.0632
