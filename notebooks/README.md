@@ -11,10 +11,10 @@ the repository. Commit the code, not the pictures.
 
 | Notebook | What it does | Needs |
 |---|---|---|
-| [`event_display_and_pmt_connectivity.ipynb`](event_display_and_pmt_connectivity.ipynb) | Loads the test split (and optionally a checkpoint) and draws, for one event at a time: event displays of the true and predicted semantic labels, and the PMT–spacepoint connectivity plot (PMTs coloured by sumPE, pmt–pmt and pmt–spacepoint edges). The saved connectivity figure is the `knn = 5` graph for event `r7023_sr514_e25707` | The dataset; a checkpoint is optional (without one, only ground truth is drawn) |
+| [`plot_knn5.ipynb`](plot_knn5.ipynb) | Loads the test split (and optionally a checkpoint) and draws, for one event at a time: event displays of the true and predicted semantic labels, and the PMT–spacepoint connectivity plot (PMTs coloured by sumPE, pmt–pmt and pmt–spacepoint edges). The saved connectivity figure is the `knn = 5` graph for event `r7023_sr514_e25707` | The dataset; a checkpoint is optional (without one, only ground truth is drawn) |
 | [`evaluate_inference_dump.ipynb`](evaluate_inference_dump.ipynb) | Per-hit performance of the semantic and filter decoders from an inference dump: per-class summary, class abundance, network confidence, ROC curves, confusion matrices (efficiency / purity), filter-decoder scores. Adapted from upstream `evaluate.ipynb` for the NuGraph3 dump format | The HDF5 file written by `scripts/test.py` (via `slurm/test.sbatch`); set `INFER_H5` to point at it |
 
-### `event_display_and_pmt_connectivity.ipynb`
+### `plot_knn5.ipynb`
 
 1. **Checkpoint.** In the "Configure network" cell either edit `DEFAULT_CKPT` or
    export `NUGRAPH_CKPT=/path/to/epoch=N-step=M.ckpt` before starting the kernel.
