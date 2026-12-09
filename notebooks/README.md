@@ -7,6 +7,26 @@ in `src/utils/` instead, imported from here.
 strips cell output on commit so that notebooks diff readably and don't bloat
 the repository. Commit the code, not the pictures.
 
+## Notebooks in this folder
+
+### `baseline_plot.ipynb`
+
+Visualizes and evaluates our baseline NuGraph3 run: 40 epochs with a fixed
+learning rate (`fixed-lr-40ep`), used as the benchmark for our other training
+runs. It loads the final checkpoint (epoch 39), runs it on five test events
+(the same ones the team uses for example displays) and shows:
+
+- a per-event score table (filter accuracy, false positives/negatives,
+  labeling accuracy) and a pooled table of how each true particle type was labeled
+- true vs. predicted particle labels for each event, side by side
+- the optical graph: PMTs, spacepoints and their connections (each PMT to its
+  3 nearest PMTs, each spacepoint to its 2 nearest PMTs)
+- a short summary of what the results show
+
+All functions live in `src/utils/baseline_events.py`, imported as `evd`.
+Nothing is written to disk; every plot and table is shown in the notebook.
+Run it from the top on a compute node with a fresh kernel.
+
 ## Start from the ones upstream already wrote
 
 NuGraph ships notebooks that are interactive twins of the `scripts/`, in
