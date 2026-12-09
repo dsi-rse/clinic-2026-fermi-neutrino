@@ -9,30 +9,13 @@ the repository. Commit the code, not the pictures.
 
 ## Our notebooks
 
-| Notebook | What it does | Needs |
+Functions and long code live in [`src/utils/`](../src/utils) and are imported
+into the notebooks.
+
+| Notebook | What it does | Helpers |
 |---|---|---|
-| [`plot_knn5.ipynb`](plot_knn5.ipynb) | Loads the test split (and optionally a checkpoint) and draws, for one event at a time: event displays of the true and predicted semantic labels, and the PMT–spacepoint connectivity plot (PMTs coloured by sumPE, pmt–pmt and pmt–spacepoint edges). The saved connectivity figure is the `knn = 5` graph for event `r7023_sr514_e25707` | The dataset; a checkpoint is optional (without one, only ground truth is drawn) |
-| [`evaluate_inference_dump.ipynb`](evaluate_inference_dump.ipynb) | Per-hit performance of the semantic and filter decoders from an inference dump: per-class summary, class abundance, network confidence, ROC curves, confusion matrices (efficiency / purity), filter-decoder scores. Adapted from upstream `evaluate.ipynb` for the NuGraph3 dump format | The HDF5 file written by `scripts/test.py` (via `slurm/test.sbatch`); set `INFER_H5` to point at it |
-
-### `plot_knn5.ipynb`
-
-1. **Checkpoint.** In the "Configure network" cell either edit `DEFAULT_CKPT` or
-   export `NUGRAPH_CKPT=/path/to/epoch=N-step=M.ckpt` before starting the kernel.
-2. **Step through events.** "Retrieve the next graph" takes the next graph of the
-   test split each time it runs; re-run the plotting cells to redraw. The
-   "Select example events" cells jump to fixed events from the NuGraph2 paper.
-3. **PMT connectivity.** The `SHOW_*` flags switch spacepoints, PMTs, pmt–pmt edges
-   and pmt–spacepoint edges on and off. The dataset stores pmt–pmt edges built with
-   `knn = 3`; with `REBUILD_PMT_PMT = True` they are rebuilt with `PMT_PMT_KNN`
-   (set to 5), to match the `knn = 5` training run. This changes the plot only.
-4. **Saving.** The save cells write HTML / PNG / PDF to `plots/evd/`; create that
-   directory first.
-
-### `evaluate_inference_dump.ipynb`
-
-Run `slurm/test.sbatch` on a checkpoint first to produce the HDF5 dump, then set
-`INFER_H5` in the first cell. Hits labelled `background` are excluded from the
-semantic metrics, and classes with no true hits are reported as NaN.
+| [`plot_knn5.ipynb`](plot_knn5.ipynb) | Event displays (true and predicted labels) and the PMT–spacepoint connectivity plot for one test event; the saved figure is the `knn = 5` graph of `r7023_sr514_e25707`. Set `NUGRAPH_CKPT` to add predictions | `pmt_connectivity.py`, `model_loading.py`, `prediction_summary.py` |
+| [`evaluate_inference_dump.ipynb`](evaluate_inference_dump.ipynb) | Per-hit semantic and filter metrics (efficiency, purity, ROC, confusion matrices) from the HDF5 dump of `slurm/test.sbatch`. Set `INFER_H5` to the dump | `inference_metrics.py` |
 
 ## Start from the ones upstream already wrote
 

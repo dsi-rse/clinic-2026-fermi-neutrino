@@ -93,7 +93,7 @@ your edits take effect with no reinstall.
 | `slurm/` | Batch scripts: single runs, job-array sweeps, inference, interactive shells |
 | `scripts/` | Python scripts: `plot_training_curves.py`, `plot_loss_spikes_diverged_run.py` (draw the figures in `output/`) and `test_checkpoint.py` (test step on a checkpoint) |
 | `config/sweeps/` | Sweep definitions — one set of `train.py` flags per line |
-| `src/utils/` | Our Python glue: path settings, loading run metrics for comparison |
+| `src/utils/` | Our Python code, imported into the notebooks: path settings, run metrics (`runs.py`), PMT connectivity (`pmt_connectivity.py`), checkpoint loading (`model_loading.py`), error report (`prediction_summary.py`), inference-dump metrics (`inference_metrics.py`) |
 | `notebooks/` | Analysis notebooks, each described in [`notebooks/README.md`](notebooks/README.md) |
 | `data/` | **Notes on the data, not the data.** The dataset lives on the cluster |
 | `output/` | Figures only (training curves, loss spikes of a diverged run, PMT connectivity); every file is described in [`output/README.md`](output/README.md) |
