@@ -18,6 +18,11 @@ job scripts themselves.
 | `submit-sweep.sh` | Submits a sweep, working out the `--array` range from the config file. **Use this one.** |
 | `test.sbatch` | Inference with a trained checkpoint over the test split, written to an HDF5 file. |
 | `interactive.sh` | An interactive GPU shell for debugging and smoke tests. |
+| `train-optical-instance-knn3-40ep.sbatch` | 40-epoch training on one H200 with the optical module and the semantic, filter and instance decoders; pmt–pmt `knn = 3` (the default in `transform.py`). Logs go to `$NUGRAPH_LOG/train-40ep-h200/main` |
+| `resume-optical-instance-knn3-from-epoch29.sbatch` | Restarts the run above from its epoch-29 checkpoint after it diverged in epoch 33. Logs: `train-40ep-h200/resume29` |
+| `train-optical-instance-knn5-40ep.sbatch` | Same as the first, but with pmt–pmt `knn = 5`. This needs `knn = min(5, n_pmt - 1)` in `transform.py` of the NuGraph submodule. Logs: `train-40ep-knn5/main` |
+| `resume-optical-instance-knn5-from-epoch22.sbatch` | Restarts the `knn = 5` run from its epoch-22 checkpoint after a Slurm launch failure. Logs: `train-40ep-knn5/resume22` |
+| `test-checkpoint.sbatch` | Runs the test step on an existing checkpoint (calls `../scripts/test_checkpoint.py`), writing test metrics without retraining |
 
 ## A first run
 
