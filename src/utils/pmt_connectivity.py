@@ -157,7 +157,12 @@ def plot_connectivity(
         ps_style = {"color": "gray", "linewidth": 0.35, "alpha": 0.25, "linestyle": "-"}
         ps_label = "pmt-sp edges (dataset)"
     else:
-        ps_style = {"color": "darkorange", "linewidth": 0.5, "alpha": 0.5, "linestyle": "--"}
+        ps_style = {
+            "color": "darkorange",
+            "linewidth": 0.5,
+            "alpha": 0.5,
+            "linestyle": "--",
+        }
         ps_label = "pmt-sp edges (rebuilt, not in training data)"
 
     rebuilt = rebuild_pmt_pmt or PMT_PMT not in graph.edge_types
@@ -166,12 +171,16 @@ def plot_connectivity(
         f"({'rebuilt' if rebuilt else 'dataset'}; knn={knn_pmt_pmt} if rebuilt)"
     )
     if not ps_from_dataset:
-        print("WARNING: no (pmt, knn, sp) edges in this dataset; drawing rebuilt edges (dashed orange)")
+        print(
+            "WARNING: no (pmt, knn, sp) edges in this dataset; drawing rebuilt edges (dashed orange)"
+        )
     print(f"PMT-SP edges: {ps_edges.size(1)} (knn={knn_pmt_sp} per PMT)")
 
     fig, ax = plt.subplots(figsize=(9, 7))
     if show_spacepoints:
-        ax.scatter(sp_z, sp_y, s=SP_SIZE, alpha=0.45, color="royalblue", label="spacepoints")
+        ax.scatter(
+            sp_z, sp_y, s=SP_SIZE, alpha=0.45, color="royalblue", label="spacepoints"
+        )
     if show_pmt_sp_edges:
         for src, tgt in ps_edges.t().tolist():
             ax.plot([pmt_z[src], sp_z[tgt]], [pmt_y[src], sp_y[tgt]], **ps_style)
@@ -182,15 +191,28 @@ def plot_connectivity(
             if (b, a) in seen:
                 continue
             seen.add((a, b))
-            ax.plot([pmt_z[a], pmt_z[b]], [pmt_y[a], pmt_y[b]], color="crimson", linewidth=1.0, alpha=0.7)
+            ax.plot(
+                [pmt_z[a], pmt_z[b]],
+                [pmt_y[a], pmt_y[b]],
+                color="crimson",
+                linewidth=1.0,
+                alpha=0.7,
+            )
         ax.plot([], [], color="crimson", linewidth=1.0, label="pmt-pmt edges")
     if show_pmt_sp_edges:
         ax.plot([], [], label=ps_label, **{**ps_style, "linewidth": 1.0, "alpha": 1.0})
 
     if show_pmts:
         scatter = ax.scatter(
-            pmt_z, pmt_y, s=PMT_SIZE, c=sumpe, cmap="viridis", marker="x",
-            linewidths=1.6, label="pmts (sumPE)", zorder=3,
+            pmt_z,
+            pmt_y,
+            s=PMT_SIZE,
+            c=sumpe,
+            cmap="viridis",
+            marker="x",
+            linewidths=1.6,
+            label="pmts (sumPE)",
+            zorder=3,
         )
         fig.colorbar(scatter, ax=ax, pad=0.02).set_label("PMT sumPE")
 

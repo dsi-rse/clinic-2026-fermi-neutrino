@@ -12,7 +12,10 @@ Typical use in a notebook::
 from pathlib import Path
 
 FEATEXT_EXTRA = 4  # extra hit features added by the data module's ``featext`` option
-DROPPED_KEYS = ("ox", "of")  # hidden encoder features pynuml mistakes for decoder output
+DROPPED_KEYS = (
+    "ox",
+    "of",
+)  # hidden encoder features pynuml mistakes for decoder output
 
 
 def load_checkpoint(ckpt: str, model_cls: type) -> object | None:
@@ -27,7 +30,9 @@ def load_checkpoint(ckpt: str, model_cls: type) -> object | None:
         different architecture than the code in this repository.
     """
     if not ckpt or not Path(ckpt).exists():
-        print(f"Checkpoint not found: {ckpt!r}. Set NUGRAPH_CKPT or edit DEFAULT_CKPT to enable predictions.")
+        print(
+            f"Checkpoint not found: {ckpt!r}. Set NUGRAPH_CKPT or edit DEFAULT_CKPT to enable predictions."
+        )
         return None
     try:
         # strict=False only tolerates missing/unexpected keys, not shape mismatches
@@ -63,14 +68,22 @@ def load_model_and_data(
     model = load_checkpoint(ckpt, model_cls)
     if model is None:
         return None, nudata
-    expected = int(getattr(model, "in_features", 0) or model.hparams.get("in_features", 0) or 0)
+    expected = int(
+        getattr(model, "in_features", 0) or model.hparams.get("in_features", 0) or 0
+    )
     sample = nudata.train_dataset[0]["hit"].x.size(1)
     if expected and sample != expected:
         if sample + FEATEXT_EXTRA == expected:
-            print(f"Rebuilding data module with featext=True ({sample} -> {expected} features)")
-            nudata = data_cls(model=model_cls, data_path=data_path, num_workers=0, featext=True)
+            print(
+                f"Rebuilding data module with featext=True ({sample} -> {expected} features)"
+            )
+            nudata = data_cls(
+                model=model_cls, data_path=data_path, num_workers=0, featext=True
+            )
         else:
-            print(f"Warning: checkpoint expects {expected} input features, but data has {sample}.")
+            print(
+                f"Warning: checkpoint expects {expected} input features, but data has {sample}."
+            )
     return model, nudata
 
 

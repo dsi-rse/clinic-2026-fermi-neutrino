@@ -26,7 +26,9 @@ def describe_errors(hit: object, classes: list[str]) -> str:
     true_sem = hit.y_semantic[signal]
     pred_sem = hit.x_semantic.argmax(dim=1)[signal]
 
-    lines = [f"there are {signal.size(0)} hits overall, of which {signal.sum()} are signal."]
+    lines = [
+        f"there are {signal.size(0)} hits overall, of which {signal.sum()} are signal."
+    ]
 
     wrong_filter = signal != pred_signal
     lines += [

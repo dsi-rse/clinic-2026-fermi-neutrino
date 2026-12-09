@@ -73,8 +73,15 @@ def add_derived_columns(pred: pd.DataFrame, classes: list[str]) -> pd.DataFrame:
 
     probs = pred[classes].to_numpy()
     pred["conf"] = probs.max(axis=1)
-    true_idx = truth.map({c: i for i, c in enumerate(classes)}).fillna(0).astype(int).to_numpy()
-    pred["true_prob"] = np.where(pred["signal"], probs[np.arange(len(pred)), true_idx], np.nan)
+    true_idx = (
+        truth.map({c: i for i, c in enumerate(classes)})
+        .fillna(0)
+        .astype(int)
+        .to_numpy()
+    )
+    pred["true_prob"] = np.where(
+        pred["signal"], probs[np.arange(len(pred)), true_idx], np.nan
+    )
     ordered = np.sort(probs, axis=1)
     pred["ratio_2nd"] = ordered[:, -2] / ordered[:, -1]
     return pred
@@ -94,20 +101,34 @@ def per_class_summary(sig: pd.DataFrame, classes: list[str]) -> pd.DataFrame:
         n_true = (truth == c).sum()
         n_pred = (guess == c).sum()
         n_both = ((truth == c) & (guess == c)).sum()
-        rows.append({
-            "class": c,
-            "true hits": n_true,
-            "predicted hits": n_pred,
-            "efficiency": n_both / n_true if n_true else np.nan,
-            "purity": n_both / n_pred if n_pred else np.nan,
-        })
+        rows.append(
+            {
+                "class": c,
+                "true hits": n_true,
+                "predicted hits": n_pred,
+                "efficiency": n_both / n_true if n_true else np.nan,
+                "purity": n_both / n_pred if n_pred else np.nan,
+            }
+        )
     return pd.DataFrame(rows).set_index("class")
 
 
 def plot_abundance(sig: pd.DataFrame, classes: list[str]) -> Figure:
     """Bar chart of the true and predicted share of each class."""
-    true_frac = sig["y_semantic"].astype(str).value_counts(normalize=True).reindex(classes).fillna(0)
-    pred_frac = sig["x_semantic"].astype(str).value_counts(normalize=True).reindex(classes).fillna(0)
+    true_frac = (
+        sig["y_semantic"]
+        .astype(str)
+        .value_counts(normalize=True)
+        .reindex(classes)
+        .fillna(0)
+    )
+    pred_frac = (
+        sig["x_semantic"]
+        .astype(str)
+        .value_counts(normalize=True)
+        .reindex(classes)
+        .fillna(0)
+    )
     pos = np.arange(len(classes))
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(pos - 0.2, true_frac, width=0.4, label="true")
@@ -195,7 +216,9 @@ def plot_roc_by_class(sig: pd.DataFrame, classes: list[str]) -> Figure:
     return fig
 
 
-def confusion_matrices(sig: pd.DataFrame, classes: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
+def confusion_matrices(
+    sig: pd.DataFrame, classes: list[str]
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return the efficiency and purity confusion matrices by hit.
 
     Efficiency normalises each true class (row) to 1, purity each assigned
@@ -208,15 +231,27 @@ def confusion_matrices(sig: pd.DataFrame, classes: list[str]) -> tuple[pd.DataFr
     return efficiency, purity
 
 
-def plot_confusion_matrices(efficiency: pd.DataFrame, purity: pd.DataFrame, classes: list[str]) -> Figure:
+def plot_confusion_matrices(
+    efficiency: pd.DataFrame, purity: pd.DataFrame, classes: list[str]
+) -> Figure:
     """Draw the efficiency and purity matrices side by side."""
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
-    for ax, mat, title in ((axes[0], efficiency, "efficiency (by hit)"), (axes[1], purity, "purity (by hit)")):
+    for ax, mat, title in (
+        (axes[0], efficiency, "efficiency (by hit)"),
+        (axes[1], purity, "purity (by hit)"),
+    ):
         image = ax.imshow(mat.to_numpy(), cmap="copper", vmin=0, vmax=1)
         for i in range(len(classes)):
             for j in range(len(classes)):
                 value = mat.iloc[i, j]
-                ax.text(j, i, "-" if np.isnan(value) else f"{value:.2f}", ha="center", va="center", color="w")
+                ax.text(
+                    j,
+                    i,
+                    "-" if np.isnan(value) else f"{value:.2f}",
+                    ha="center",
+                    va="center",
+                    color="w",
+                )
         ax.set_xticks(range(len(classes)), classes, rotation=45)
         ax.set_yticks(range(len(classes)), classes)
         ax.set_xlabel("assigned label")

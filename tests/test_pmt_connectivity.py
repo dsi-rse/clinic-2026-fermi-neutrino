@@ -20,23 +20,29 @@ PMT_FEATURES = 5
 
 
 class _FakeGraph(dict):
-    """Minimal stand-in for a PyG graph: node stores plus the edge types present."""
-
-    def __init__(self, stores: dict, edge_types: list | None = None) -> None:
-        super().__init__(stores)
-        self.edge_types = edge_types or []
+    """Minimal stand-in for a PyG graph: node stores plus an ``edge_types`` list."""
 
 
 def _graph(edge_types: list | None = None) -> _FakeGraph:
     """Four PMTs on a line, three spacepoints, and a stored pmt-pmt edge."""
     pmt = SimpleNamespace(
         pos=torch.tensor([[0.0, 0.0], [0.0, 1.0], [0.0, 3.0], [0.0, 7.0]]),
-        x=torch.arange(N_PMT * PMT_FEATURES, dtype=torch.float).reshape(N_PMT, PMT_FEATURES),
+        x=torch.arange(N_PMT * PMT_FEATURES, dtype=torch.float).reshape(
+            N_PMT, PMT_FEATURES
+        ),
         num_nodes=N_PMT,
     )
-    sp = SimpleNamespace(pos=torch.tensor([[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 0.0, 7.0]]))
-    stores = {"pmt": pmt, "sp": sp, conn.PMT_PMT: SimpleNamespace(edge_index=torch.tensor([[0], [1]]))}
-    return _FakeGraph(stores, edge_types)
+    sp = SimpleNamespace(
+        pos=torch.tensor([[0.0, 0.0, 0.0], [0.0, 0.0, 3.0], [0.0, 0.0, 7.0]])
+    )
+    stores = {
+        "pmt": pmt,
+        "sp": sp,
+        conn.PMT_PMT: SimpleNamespace(edge_index=torch.tensor([[0], [1]])),
+    }
+    graph = _FakeGraph(stores)
+    graph.edge_types = edge_types or []
+    return graph
 
 
 def test_pmt_pmt_edges_are_symmetric_and_have_knn_per_pmt() -> None:

@@ -21,14 +21,18 @@ TOL = 1e-9
 def _hits() -> pd.DataFrame:
     """Four hits: one background, then a, a, b with one wrong guess."""
     categories = [im.BACKGROUND, *CLASSES]
-    return pd.DataFrame({
-        "y_semantic": pd.Categorical([im.BACKGROUND, "a", "a", "b"], categories=categories),
-        "x_semantic": pd.Categorical(["a", "a", "b", "b"], categories=categories),
-        "a": [0.6, 0.9, 0.4, 0.2],
-        "b": [0.4, 0.1, 0.6, 0.8],
-        "y_filter": [0, 1, 1, 1],
-        "x_filter": [0.2, 0.9, 0.8, 0.4],
-    })
+    return pd.DataFrame(
+        {
+            "y_semantic": pd.Categorical(
+                [im.BACKGROUND, "a", "a", "b"], categories=categories
+            ),
+            "x_semantic": pd.Categorical(["a", "a", "b", "b"], categories=categories),
+            "a": [0.6, 0.9, 0.4, 0.2],
+            "b": [0.4, 0.1, 0.6, 0.8],
+            "y_filter": [0, 1, 1, 1],
+            "x_filter": [0.2, 0.9, 0.8, 0.4],
+        }
+    )
 
 
 def _derived() -> pd.DataFrame:
