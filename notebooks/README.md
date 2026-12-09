@@ -7,6 +7,12 @@ in `src/utils/` instead, imported from here.
 strips cell output on commit so that notebooks diff readably and don't bloat
 the repository. Commit the code, not the pictures.
 
+## Notebooks in this folder
+
+| File | What it does |
+|---|---|
+| `baseline_plot.ipynb` | Visualizes and evaluates the `fixed-lr-40ep` baseline NuGraph3 run (the team's benchmark) on five test events: per-event scores, true vs. predicted labels, and the PMT/spacepoint graph. Helpers in `src/utils/baseline_events.py`. |
+
 ## Start from the ones upstream already wrote
 
 NuGraph ships notebooks that are interactive twins of the `scripts/`, in
