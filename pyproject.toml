@@ -11,6 +11,7 @@ dependencies = [
   "numpy~=2.2",
   "pandas~=2.2",
   "python-dotenv~=1.0.0",
+  "kaleido==0.2.1",
 ]
 
 [dependency-groups]
