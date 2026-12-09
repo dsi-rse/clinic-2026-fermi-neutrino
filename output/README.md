@@ -47,3 +47,24 @@ numbers in the figures are 0-based, as in the Lightning progress bar.
 The figures are committed on purpose even though `*.png` is gitignored (added
 with `git add -f`); the scripts regenerate the first two groups. Notebooks live
 in [`../notebooks/`](../notebooks), not here.
+
+## optical_knn7
+
+Event displays drawn by `notebooks/optical_knn7_plot.ipynb` with the checkpoint
+`epoch=39-step=248320.ckpt` (one panel per wire plane), in
+[`optical_knn7/`](optical_knn7). They are an exception to the rule above: the
+PDFs are gitignored and were added with `git add -f`, as examples of what the
+notebook produces. Running the notebook regenerates them in the same folder:
+select the events with the example-event cells (test indices 27 and 91), then
+run the "Plot event displays" cell.
+
+| File | Contents |
+|---|---|
+| `optical_knn7/r7018_sr412_e20612_filter_true.pdf` | True signal/background label of every hit of test event r7018_sr412_e20612 (test index 27) |
+| `optical_knn7/r7018_sr412_e20612_filter_pred.pdf` | Predicted signal/background of every hit of the same event |
+| `optical_knn7/r7018_sr412_e20612_semantic_true.pdf` | True semantic class of the same event, drawn with `filter='true'` |
+| `optical_knn7/r7018_sr412_e20612_semantic_pred.pdf` | Predicted semantic class of the same event, drawn with `filter='pred'` (hits predicted as signal) |
+| `optical_knn7/r7020_sr182_e9101_filter_true.pdf` | As above, for test event r7020_sr182_e9101 (test index 91) |
+| `optical_knn7/r7020_sr182_e9101_filter_pred.pdf` | As above, for event r7020_sr182_e9101 |
+| `optical_knn7/r7020_sr182_e9101_semantic_true.pdf` | As above, for event r7020_sr182_e9101 |
+| `optical_knn7/r7020_sr182_e9101_semantic_pred.pdf` | As above, for event r7020_sr182_e9101 |
