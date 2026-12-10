@@ -81,7 +81,7 @@ grouping score is the adjusted Rand index (0-1).
 | File | What it contains |
 |---|---|
 | `optical_comparison/test_scores.csv` | One row per scored checkpoint file (11 rows, some runs have several epoch-39 files): owner, light on/off, neighbor setting K, number of input features, checkpoint path, and the test labeling accuracy and macro F1, filter accuracy and signal F1, event accuracy, and adjusted Rand score (over all hits and over labeled hits) |
-| `optical_comparison/validation_curves.csv` | Validation labeling accuracy, filter F1 (signal class), event accuracy and adjusted Rand score after each epoch, for every run (event accuracy only for runs with an event head) |
+| `optical_comparison/validation_curves.csv` | Validation labeling accuracy, filter F1 (signal class), event accuracy and adjusted Rand score after each epoch, for six runs: Charlie's charge-only and optical + instance runs, Mehwish's two runs, and Mia's charge-only and `knn = 7` runs (Tony's runs are not included) |
 | `optical_comparison/training_loss.csv` | Training loss against step for the optical + instance run, with a flag for the segment that was discarded after the loss spike and node kill |
 | `optical_comparison/test_score_agreement.csv` | For two runs (ours and Tony's `h200` run), the end-of-training test labeling accuracy from TensorBoard next to Lightning's own test and our scoring script on the saved checkpoint. For both runs the TensorBoard value differs from the saved checkpoint's; the cause is unknown |
 | `optical_comparison/light_ablation.csv` | Labeling accuracy (%) of light-trained checkpoints on 40 test batches, normally, with the light inputs set to zero, and with the optical branch skipped |
