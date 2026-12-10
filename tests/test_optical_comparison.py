@@ -4,10 +4,10 @@ These tests read the small CSV files in output/optical_comparison/ and do not
 need the GPU stack, so they run in CI.
 """
 
-import matplotlib as mpl
 import pandas as pd
 import pytest
 
+mpl = pytest.importorskip("matplotlib")
 mpl.use("Agg")
 
 from matplotlib import pyplot as plt  # noqa: E402
