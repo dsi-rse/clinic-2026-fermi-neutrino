@@ -7,6 +7,18 @@ in `src/utils/` instead, imported from here.
 strips cell output on commit so that notebooks diff readably and don't bloat
 the repository. Commit the code, not the pictures.
 
+## Our notebooks
+
+Functions and long code live in [`src/utils/`](../src/utils) and are imported
+into the notebooks.
+
+| Notebook | What it does | Helpers |
+|---|---|---|
+| [`plot_knn5.ipynb`](plot_knn5.ipynb) | Event displays (true and predicted labels) and the PMT–spacepoint connectivity plot for one test event; the saved figure is the `knn = 5` graph of `r7023_sr514_e25707`. Set `NUGRAPH_CKPT` to add predictions | `pmt_connectivity.py`, `model_loading.py`, `prediction_summary.py` |
+| [`evaluate_inference_dump.ipynb`](evaluate_inference_dump.ipynb) | Per-hit semantic and filter metrics (efficiency, purity, ROC, confusion matrices) from the HDF5 dump of `slurm/test.sbatch`. Set `INFER_H5` to the dump | `inference_metrics.py` |
+| [`baseline_plot.ipynb`](baseline_plot.ipynb) | Visualizes and evaluates the `fixed-lr-40ep` baseline NuGraph3 run (the team's benchmark) on five test events: per-event scores, true vs. predicted labels, and the PMT/spacepoint graph | `baseline_events.py` |
+| [`optical_knn7_plot.ipynb`](optical_knn7_plot.ipynb) | Event displays (true and predicted semantic labels), the optical graph (PMTs coloured by sumPE, PMT–PMT `knn = 7` and PMT–spacepoint edges), the hits behind one spacepoint and per-event model mistakes, for the optical checkpoint `epoch=39-step=248320.ckpt`. Edit the "Set model and data to use" cell to use another checkpoint. Example displays are in `output/optical_knn7/` | `optical_plots.py` |
+
 ## Start from the ones upstream already wrote
 
 NuGraph ships notebooks that are interactive twins of the `scripts/`, in
